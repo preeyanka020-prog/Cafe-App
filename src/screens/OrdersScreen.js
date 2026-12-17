@@ -1,0 +1,116 @@
+import React, { useState } from 'react';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ScreenHeader from '../components/ScreenHeader';
+import Icon from '../components/Icons';
+import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
+import { lineName } from '../data/options';
+import { useCafe } from '../state/CafeContext';
+import { isActive, isCancelled, refundLabel } from '../data/orderStatus';
+import { HelpButton, StatusBadge } from '../components/OrderBits';
+import { color, space, radius, shadow, font } from '../theme/tokens';
+
+const fmt = (t) => `${new Date(t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}, ${new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+
+// Order tab (Figma "Order screen"): Current (cart + active orders) and History (served orders).
+// Orders → Order #N (Track order) → View receipt; each card also has a direct "View receipt".
+export default function OrdersScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
+  const tb = useTabBarCollapse();
+  const { orders, count, total, table } = useCafe();
+  const [tab, setTab] = useState('active');
+  const active = orders.filter(isActive).slice().reverse();
+  const completed = orders.filter((o) => o.sample || o.status === 'Served').slice().reverse();
+  const cancelled = orders.filter(isCancelled).slice().reverse();
+  const lists = { active, completed, cancelled };
+  const shown = lists[tab];
+  const emptyMsg = { active: 'No active orders. Pick something from the menu.', completed: 'No completed orders yet.', cancelled: 'No cancelled orders.' }[tab];
+
+  const orderCard = (o) => (
+    <Pressable key={o.no} onPress={() => navigation.navigate('TrackOrder', { orderNo: o.no })} accessibilityRole="button"
+      accessibilityLabel={`Order ${o.no}, ${o.status}, ${o.total} rupees. Opens order details`} style={[s.card, shadow.sm]}>
+      <View style={s.cardTop}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.name}>Order #{o.no}</Text>
+          <Text style={s.sum}>Table {o.table} . {fmt(o.placedAt)}</Text>
+        </View>
+        <StatusBadge status={o.status} />
+      </View>
+      <Text style={s.items}>{o.lines.map((l) => `${l.qty} × ${lineName(l)}`).join(', ')}</Text>
+      {isCancelled(o) && <Text style={s.sum}>{refundLabel(o)}</Text>}
+      <View style={s.cardBottom}>
+        <Text style={s.price}>₹{o.total} paid</Text>
+        <Pressable onPress={() => navigation.navigate('Receipt', { orderNo: o.no })} hitSlop={8} accessibilityRole="button" accessibilityLabel={`View receipt for order ${o.no}`}>
+          <Text style={s.link}>View receipt</Text>
+        </Pressable>
+      </View>
+    </Pressable>
+  );
+
+  return (
+    <View style={s.root}>
+      <ScreenHeader table={table} title="My order" onBack={() => navigation.goBack()} right={<HelpButton navigation={navigation} />} />
+
+      <View style={s.tabs} accessibilityRole="tablist">
+        {[['active', 'Active'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].map(([k, l]) => (
+          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={[s.tabBtn, tab === k && s.tabOn]}>
+            <Text style={[s.tabText, tab === k && s.tabTextOn]}>{l}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <ScrollView onScroll={tb.onScroll} scrollEventThrottle={16} contentContainerStyle={[s.list, { paddingBottom: tabSpace + space[16] }]} showsVerticalScrollIndicator={false}>
+        {shown.map((o, i) => {
+          const day = dayLabel(o.placedAt);
+          const head = i === 0 || dayLabel(shown[i - 1].placedAt) !== day;
+          return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}{orderCard(o)}</React.Fragment>;
+        })}
+        {shown.length === 0 && <Text style={s.empty}>{emptyMsg}</Text>}
+      </ScrollView>
+      <TabBar navigation={navigation} current="Orders" collapsed={tb.collapsed} onExpand={tb.expand} />
+    </View>
+  );
+}
+
+const dayLabel = (t) => {
+  const d = new Date(t), n = new Date();
+  const k = (x) => x.getFullYear() * 400 + x.getMonth() * 32 + x.getDate();
+  const y = new Date(); y.setDate(n.getDate() - 1);
+  return k(d) === k(n) ? 'Today' : k(d) === k(y) ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+};
+
+const s = StyleSheet.create({
+  day: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary, marginTop: 4 },
+  root: { flex: 1, backgroundColor: color.surface.menuBg },
+  header: { backgroundColor: color.surface.pageTint, paddingHorizontal: space[16], paddingBottom: space[12] },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  back: { width: 28, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -4 },
+  table: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary },
+  title: { fontFamily: font.anekSemi, fontSize: 32, lineHeight: 50, color: color.text.default },
+  tabs: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingTop: 23, paddingBottom: 6 },
+  tabBtn: { flex: 1, height: 42, borderRadius: 8, backgroundColor: color.surface.default, borderWidth: 1, borderColor: color.border.subtle, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: color.action.gradientStart },
+  tabText: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.secondary },
+  tabTextOn: { color: color.text.default },
+  _seg: { flexDirection: 'row', marginTop: space[8], backgroundColor: color.surface.default, borderRadius: radius.full, padding: 4 },
+  segBtn: { flex: 1, height: 40, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: color.action.primaryEnd },
+  segText: { fontFamily: font.jakartaMedium, fontSize: 14, color: color.text.secondary },
+  segTextOn: { fontFamily: font.jakartaBold, color: color.text.default },
+  list: { padding: space[16], gap: space[12] },
+  section: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary, marginTop: space[4] },
+  empty: { fontFamily: font.jakarta, fontSize: 14, color: color.text.secondary, padding: space[16] },
+  card: { backgroundColor: color.surface.default, borderRadius: radius.xl, padding: space[16], gap: space[8] },
+  cardTop: { flexDirection: 'row', gap: space[12], alignItems: 'flex-start' },
+  name: { fontFamily: font.jakartaBold, fontSize: 16, lineHeight: 24, color: color.text.default },
+  sum: { fontFamily: font.jakarta, fontSize: 12, lineHeight: 16, color: color.text.secondary },
+  items: { fontFamily: font.jakartaBold, fontSize: 12, lineHeight: 16, color: color.text.default },
+  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  price: { fontFamily: font.jakarta, fontSize: 14, color: color.text.secondary },
+  link: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.default, textDecorationLine: 'underline' },
+  chip: { paddingHorizontal: 12, height: 28, borderRadius: radius.full, backgroundColor: color.status.warningBg, justifyContent: 'center' },
+  chipCancel: { backgroundColor: color.status.dangerBg },
+  refundChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, borderRadius: radius.full, backgroundColor: color.status.warningBg, justifyContent: 'center' },
+  chipDone: { backgroundColor: color.status.successBg },
+  chipText: { fontFamily: font.jakartaBold, fontSize: 12, color: color.text.default },
+});
