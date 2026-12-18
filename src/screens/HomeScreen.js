@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CartPill from '../components/CartPill';
 import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
 import SearchBar from '../components/SearchBar';
-import OfferBanner from '../components/OfferBanner';
+import OfferBanner, { CHRISTMAS_GREEN } from '../components/OfferBanner';
 import OfferCard from '../components/OfferCard';
 import CategoryCard from '../components/CategoryCard';
 import { OFFERS as OFFER_DATA } from '../data/offers';
@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }) {
           <Text style={s.table}>Table {table}</Text>
           <Text style={s.title}>What are you craving?</Text>
           <View style={s.search}><SearchBar value={query} onChangeText={setQuery} onSubmit={() => query.trim() && navigation.navigate('Menu', { query: query.trim() })} /></View>
-          <View style={s.banner}><OfferBanner /></View>
+          <View style={s.banner}><OfferBanner onPress={() => navigation.navigate('ComboBuilder', { comboId: 'combo-build' })} /></View>
         </View>
 
         <View style={s.grid}>
@@ -69,11 +69,11 @@ const s = StyleSheet.create({
   noMatchBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: color.surface.default, borderWidth: 1, borderColor: color.border.strong, justifyContent: 'center' },
   noMatchBtnText: { fontFamily: 'PlusJakartaSans-Bold', fontSize: 14, color: color.text.default },
   flex: { flex: 1 },
-  header: { backgroundColor: color.surface.pageTint, paddingBottom: 5 },
-  table: { ...type.homeTable, color: color.text.default, marginHorizontal: 16 },
-  title: { ...type.homeTitle, color: color.text.default, marginHorizontal: 16, marginTop: 4 },
+  header: { backgroundColor: CHRISTMAS_GREEN },
+  table: { ...type.homeTable, color: color.surface.default, marginHorizontal: 16 },
+  title: { ...type.homeTitle, color: color.surface.default, marginHorizontal: 16, marginTop: 4 },
   search: { marginTop: 12, marginHorizontal: 16 },
-  banner: { marginTop: 12, marginLeft: 16, marginRight: 4 },
+  banner: { marginTop: 7 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, marginTop: 16, columnGap: 16, rowGap: 16 },
   section: { ...type.homeSection, color: color.text.default, marginLeft: 16, marginTop: 24 },
   sectionSub: { ...type.homeSectionSub, color: color.text.secondary, marginLeft: 16, marginTop: 4 },
