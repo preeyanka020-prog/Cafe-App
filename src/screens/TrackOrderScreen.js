@@ -5,6 +5,8 @@ import ScreenHeader from '../components/ScreenHeader';
 import Icon from '../components/Icons';
 import { HelpButton, StatusBadge } from '../components/OrderBits';
 import StatusIcon from '../components/StatusIcons';
+import isToday from '../utils/isToday';
+import RateOrder from '../components/RateOrder';
 import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
 import { lineName } from '../data/options';
 import { useCafe } from '../state/CafeContext';
@@ -53,7 +55,7 @@ export default function TrackOrderScreen({ navigation, route }) {
   };
   return (
     <View style={s.root}>
-      <ScreenHeader table={order.table} title="Order Tracking" onBack={() => navigation.popToTop()} backLabel="Back to menu" right={<HelpButton navigation={navigation} orderNo={order.no} />} />
+      <ScreenHeader table={order.table} title="Order Tracking" onBack={() => navigation.popToTop()} backLabel="Back to menu" right={isToday(order.placedAt) ? <HelpButton navigation={navigation} orderNo={order.no} /> : null} />
       {!sync.ok && !cancelled && order.status !== 'Served' && (
         <View style={s.stale} accessibilityLiveRegion="polite">
           <Text style={s.staleText}>Can’t refresh right now. This may be out of date{Math.floor((now - sync.at) / 60000) >= 1 ? ` (last updated ${Math.floor((now - sync.at) / 60000)} min ago)` : ''}.</Text>
@@ -66,7 +68,7 @@ export default function TrackOrderScreen({ navigation, route }) {
             <View style={s.sumTop}>
               <View style={{ flex: 1 }}>
                 <Text style={s.sumName}>Order #{order.no}</Text>
-                <Text style={s.meta12}>Table {order.table} . {new Date(order.placedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}, {new Date(order.placedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
+                <Text style={s.meta12}>Table {order.table} · {new Date(order.placedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}, {new Date(order.placedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
               </View>
               <StatusBadge status={order.status} />
             </View>
@@ -79,6 +81,7 @@ export default function TrackOrderScreen({ navigation, route }) {
             </View>
           </View>
         )}
+        {order.status === 'Served' && <RateOrder order={order} navigation={navigation} />}
         {cancelled && (
           <View style={s.card} accessibilityLiveRegion="polite">
             <Text style={s.cardTitle}>Order cancelled</Text>

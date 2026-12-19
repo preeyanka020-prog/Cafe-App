@@ -39,7 +39,7 @@ export default function App() {
       <View style={{ flex: 1 }}>
         <NavigationContainer theme={theme}>
           <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', statusBarStyle: 'dark' }}>
-            <Stack.Screen name="Home" component={HomeScreen} options={{ statusBarStyle: 'light' }} />
+            <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Menu" component={MenuScreen} />
             <Stack.Screen name="Orders" component={OrdersScreen} />
             <Stack.Screen name="Offers" component={OffersScreen} />

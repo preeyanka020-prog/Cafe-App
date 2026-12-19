@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import PressScale from '../components/PressScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 import Icon from '../components/Icons';
@@ -33,12 +34,17 @@ export default function OrdersScreen({ navigation }) {
       <View style={s.cardTop}>
         <View style={{ flex: 1 }}>
           <Text style={s.name}>Order #{o.no}</Text>
-          <Text style={s.sum}>Table {o.table} . {fmt(o.placedAt)}</Text>
+          <Text style={s.sum}>Table {o.table} · {fmt(o.placedAt)}</Text>
         </View>
         <StatusBadge status={o.status} />
       </View>
-      <Text style={s.items}>{o.lines.map((l) => `${l.qty} × ${lineName(l)}`).join(', ')}</Text>
+      <Text style={s.items} numberOfLines={2}>{o.lines.map((l) => `${l.qty} × ${lineName(l)}`).join(', ')}</Text>
       {isCancelled(o) && <Text style={s.sum}>{refundLabel(o)}</Text>}
+      {o.status === 'Served' && (
+        <Pressable onPress={() => navigation.navigate('TrackOrder', { orderNo: o.no })} hitSlop={8} accessibilityRole="button" accessibilityLabel={o.feedback ? 'Feedback sent. View' : `Rate order ${o.no}`}>
+          <Text style={s.rate}>{o.feedback ? `${o.feedback.rating ? '★'.repeat(o.feedback.rating) + ' · ' : ''}Thanks for your feedback` : 'Rate your order'}</Text>
+        </Pressable>
+      )}
       <View style={s.cardBottom}>
         <Text style={s.price}>₹{o.total} paid</Text>
         <Pressable onPress={() => navigation.navigate('Receipt', { orderNo: o.no })} hitSlop={8} accessibilityRole="button" accessibilityLabel={`View receipt for order ${o.no}`}>
@@ -50,13 +56,13 @@ export default function OrdersScreen({ navigation }) {
 
   return (
     <View style={s.root}>
-      <ScreenHeader table={table} title="My order" onBack={() => navigation.goBack()} right={<HelpButton navigation={navigation} />} />
+      <ScreenHeader table={table} title="My orders" onBack={() => navigation.goBack()} right={<HelpButton navigation={navigation} />} />
 
       <View style={s.tabs} accessibilityRole="tablist">
         {[['active', 'Active'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].map(([k, l]) => (
-          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={[s.tabBtn, tab === k && s.tabOn]}>
+          <PressScale shrink={0.96} key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={[s.tabBtn, tab === k && s.tabOn]}>
             <Text style={[s.tabText, tab === k && s.tabTextOn]}>{l}</Text>
-          </Pressable>
+          </PressScale>
         ))}
       </View>
       <ScrollView onScroll={tb.onScroll} scrollEventThrottle={16} contentContainerStyle={[s.list, { paddingBottom: tabSpace + space[16] }]} showsVerticalScrollIndicator={false}>
@@ -65,7 +71,14 @@ export default function OrdersScreen({ navigation }) {
           const head = i === 0 || dayLabel(shown[i - 1].placedAt) !== day;
           return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}{orderCard(o)}</React.Fragment>;
         })}
-        {shown.length === 0 && <Text style={s.empty}>{emptyMsg}</Text>}
+        {shown.length === 0 && (
+          <View style={s.emptyBox}>
+            <Text style={s.empty}>{emptyMsg}</Text>
+            {tab === 'active' && (
+              <PressScale onPress={() => navigation.navigate('Menu')} accessibilityRole="button" style={s.browseBtn}><Text style={s.browseText}>Browse menu</Text></PressScale>
+            )}
+          </View>
+        )}
       </ScrollView>
       <TabBar navigation={navigation} current="Orders" collapsed={tb.collapsed} onExpand={tb.expand} />
     </View>
@@ -87,11 +100,11 @@ const s = StyleSheet.create({
   back: { width: 28, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -4 },
   table: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary },
   title: { fontFamily: font.anekSemi, fontSize: 32, lineHeight: 50, color: color.text.default },
-  tabs: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingTop: 23, paddingBottom: 6 },
+  tabs: { flexDirection: 'row', gap: 10, paddingHorizontal: space[16], paddingTop: 23, paddingBottom: 6 },
   tabBtn: { flex: 1, height: 42, borderRadius: 8, backgroundColor: color.surface.default, borderWidth: 1, borderColor: color.border.subtle, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: color.action.gradientStart },
+  tabOn: { backgroundColor: color.surface.inverse, borderColor: color.surface.inverse },
   tabText: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.secondary },
-  tabTextOn: { color: color.text.default },
+  tabTextOn: { color: color.surface.default },
   _seg: { flexDirection: 'row', marginTop: space[8], backgroundColor: color.surface.default, borderRadius: radius.full, padding: 4 },
   segBtn: { flex: 1, height: 40, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: color.action.primaryEnd },
@@ -99,7 +112,10 @@ const s = StyleSheet.create({
   segTextOn: { fontFamily: font.jakartaBold, color: color.text.default },
   list: { padding: space[16], gap: space[12] },
   section: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary, marginTop: space[4] },
-  empty: { fontFamily: font.jakarta, fontSize: 14, color: color.text.secondary, padding: space[16] },
+  emptyBox: { alignItems: 'center', gap: space[12], paddingTop: space[32] },
+  empty: { fontFamily: font.jakarta, fontSize: 14, lineHeight: 20, color: color.text.secondary, textAlign: 'center' },
+  browseBtn: { height: 44, paddingHorizontal: space[24], borderRadius: radius.full, backgroundColor: color.action.gradientStart, alignItems: 'center', justifyContent: 'center' },
+  browseText: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.default },
   card: { backgroundColor: color.surface.default, borderRadius: radius.xl, padding: space[16], gap: space[8] },
   cardTop: { flexDirection: 'row', gap: space[12], alignItems: 'flex-start' },
   name: { fontFamily: font.jakartaBold, fontSize: 16, lineHeight: 24, color: color.text.default },
@@ -107,6 +123,7 @@ const s = StyleSheet.create({
   items: { fontFamily: font.jakartaBold, fontSize: 12, lineHeight: 16, color: color.text.default },
   cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   price: { fontFamily: font.jakarta, fontSize: 14, color: color.text.secondary },
+  rate: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.default, textDecorationLine: 'underline' },
   link: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.default, textDecorationLine: 'underline' },
   chip: { paddingHorizontal: 12, height: 28, borderRadius: radius.full, backgroundColor: color.status.warningBg, justifyContent: 'center' },
   chipCancel: { backgroundColor: color.status.dangerBg },

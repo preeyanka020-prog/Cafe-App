@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, ScrollView, Pressable, Image, StyleSheet } from 'react-native';
+import PressScale from '../components/PressScale';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +11,6 @@ import { useCafe } from '../state/CafeContext';
 import { GROUPS, summary, hasOptions } from '../data/options';
 import { comboLabel, comboStale, comboValue } from '../data/combos';
 import BillCard from '../components/BillCard';
-import UndoToast from '../components/UndoToast';
 import TableDialog from '../components/TableDialog';
 import { color, space, radius, font } from '../theme/tokens';
 
@@ -27,7 +27,11 @@ function Thumb({ item }) {
 export default function CartScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [tableOpen, setTableOpen] = useState(false);
-  const { lines, total, subtotal, discount, discountLabel, comboSave, offerDiscount, taxRows, setQty, isSoldOut, table, note, setNote } = useCafe();
+  const { lines, total, subtotal, discount, discountLabel, comboSave, offerDiscount, taxRows, setQty, isSoldOut, table, note, setNote, removed, dismissRemoved } = useCafe();
+  // taking the last item out of the cart (stepper to 0) sends the customer back to the home screen
+  useEffect(() => {
+    if (lines.length === 0 && removed && (navigation.isFocused?.() ?? true)) { dismissRemoved(); navigation.popToTop(); }
+  }, [lines.length, removed, navigation, dismissRemoved]);
   const staleOf = (l) => (l.item.isCombo ? comboStale(l.opts, isSoldOut) : hasOptions(l.item) ? GROUPS.filter((g) => g.kind === 'single' && isSoldOut(g.id, l.opts[g.id])).map((g) => g.options.find((o) => o.id === l.opts[g.id]).label) : []);
   const blocked = lines.some((l) => staleOf(l).length);
   return (
@@ -35,10 +39,15 @@ export default function CartScreen({ navigation }) {
       <ScreenHeader table={table} title="Cart" onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={s.list} showsVerticalScrollIndicator={false}>
-        {lines.length === 0 && <Text style={s.empty}>Your cart is empty. Pick something from the menu.</Text>}
+        {lines.length === 0 && (
+          <View style={s.emptyBox} accessibilityLiveRegion="polite">
+            <Text style={s.emptyTitle}>No item added</Text>
+            <Text style={s.emptyBody}>Your cart is empty. Pick something from the menu.</Text>
+          </View>
+        )}
         {lines.length === 0 && (
           <View style={s.emptyActions}>
-            <Pressable onPress={() => navigation.navigate('Menu')} accessibilityRole="button" style={s.browseBtn}><Text style={s.browseText}>Browse menu</Text></Pressable>
+            <PressScale onPress={() => navigation.navigate('Menu')} accessibilityRole="button" style={s.browseBtn}><Text style={s.browseText}>Browse menu</Text></PressScale>
             <Pressable onPress={() => navigation.navigate('Orders')} accessibilityRole="button" style={s.ordersBtn}><Text style={s.editLink}>View my orders</Text></Pressable>
           </View>
         )}
@@ -62,9 +71,9 @@ export default function CartScreen({ navigation }) {
                 </View>
                 <View style={s.right}>
                   <LinearGradient colors={[G0, G1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.stepper}>
-                    <Pressable onPress={() => setQty(l.id, l.qty - 1)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }} accessibilityRole="button" accessibilityLabel={`Decrease ${l.item.name}`}><Text style={s.stepSign}>−</Text></Pressable>
+                    <PressScale shrink={0.85} onPress={() => setQty(l.id, l.qty - 1)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }} accessibilityRole="button" accessibilityLabel={`Decrease ${l.item.name}`}><Text style={s.stepSign}>−</Text></PressScale>
                     <Text style={s.qty}>{l.qty}</Text>
-                    <Pressable onPress={() => setQty(l.id, l.qty + 1)} hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }} accessibilityRole="button" accessibilityLabel={`Increase ${l.item.name}`}><Text style={s.stepSign}>+</Text></Pressable>
+                    <PressScale shrink={0.85} onPress={() => setQty(l.id, l.qty + 1)} hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }} accessibilityRole="button" accessibilityLabel={`Increase ${l.item.name}`}><Text style={s.stepSign}>+</Text></PressScale>
                   </LinearGradient>
                   <Text style={s.price}>₹{l.total}</Text>
                   {l.item.isCombo && comboValue(l.opts) > l.unit && (
@@ -101,15 +110,14 @@ export default function CartScreen({ navigation }) {
         {lines.length > 0 && <BillCard subtotal={subtotal} discount={discount} discountLabel={discountLabel} comboSave={comboSave} offerDiscount={offerDiscount} taxRows={taxRows} total={total} />}
       </ScrollView>
 
-      <UndoToast bottom={lines.length > 0 ? 96 + insets.bottom : 24} />
       <TableDialog visible={tableOpen} onClose={() => setTableOpen(false)} />
       {lines.length > 0 && (
         <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-          <Pressable onPress={() => navigation.navigate('Checkout')} disabled={blocked} accessibilityRole="button" accessibilityState={{ disabled: blocked }}>
+          <PressScale shrink={0.98} onPress={() => navigation.navigate('Checkout')} disabled={blocked} accessibilityRole="button" accessibilityState={{ disabled: blocked }}>
             <LinearGradient colors={blocked ? [color.action.disabled, color.action.disabled] : [G0, G1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={s.cta}>
               <Text style={[s.ctaText, blocked && { color: color.text.disabled }]}>Pay ₹{total} with UPI</Text>
             </LinearGradient>
-          </Pressable>
+          </PressScale>
         </View>
       )}
     </View>
@@ -133,7 +141,9 @@ const s = StyleSheet.create({
   table: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary },
   title: { fontFamily: font.anekSemi, fontSize: 32, lineHeight: 50, color: color.text.default },
   list: { padding: space[12], gap: space[16], paddingBottom: space[24] },
-  empty: { fontFamily: font.jakarta, fontSize: 14, color: color.text.secondary, padding: space[16] },
+  emptyBox: { gap: 4, paddingHorizontal: space[16], paddingTop: space[16], paddingBottom: space[8] },
+  emptyTitle: { fontFamily: font.jakartaBold, fontSize: 16, lineHeight: 24, color: color.text.default },
+  emptyBody: { fontFamily: font.jakarta, fontSize: 14, lineHeight: 20, color: color.text.secondary },
   ordersBtn: { paddingHorizontal: space[16], minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   editLink: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.brand, textDecorationLine: 'underline' },
   card: { backgroundColor: color.surface.default, borderRadius: radius.xl, paddingHorizontal: space[8], paddingVertical: 14, gap: space[8] },

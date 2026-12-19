@@ -5,7 +5,12 @@ const sum = (ls) => ls.reduce((n, l) => n + l.unit * l.qty, 0);
 const qty = (ls) => ls.reduce((n, l) => n + l.qty, 0);
 const pct = (n, p) => Math.round((n * p) / 100);
 
+const DRINKS = ['coffee', 'chai', 'smoothie'];
 export const OFFERS = [
+  // seasonal: reached from the Christmas banner on Home and listed in Best Offers, but not in Home's offer row (the banner is its card).
+  { id: 'xmas', seasonal: true, pct: 20, title: 'Save 20%', name: 'Christmas Special', body: 'Any 2 drinks, 20% off.', need: 'Add 2 drinks (coffee, chai or smoothie)', cta: 'Pick drinks', category: 'coffee',
+    label: 'Christmas Special 20% OFF',
+    rule: (ls) => { const d = ls.filter((l) => DRINKS.includes(theme(l))); const ok = qty(d) >= 2; return { ok, discount: ok ? pct(sum(d), 20) : 0 }; } },
   // fixed-price combo: no discount rule. Tapping it opens the combo builder (data/combos.js) instead of "apply offer".
   { id: 'combo', fixed: true, comboId: 'combo-build', title: 'Combo ₹299', price: 299, value: 360, name: 'Build your own combo', body: 'Pick a drink and a slice of cake.', need: 'Pick a drink and a cake slice', cta: 'Build combo',
     label: '',

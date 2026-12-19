@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CartPill from '../components/CartPill';
 import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
 import SearchBar from '../components/SearchBar';
-import OfferBanner, { CHRISTMAS_GREEN } from '../components/OfferBanner';
+import OfferBanner from '../components/OfferBanner';
 import OfferCard from '../components/OfferCard';
 import CategoryCard from '../components/CategoryCard';
 import { OFFERS as OFFER_DATA } from '../data/offers';
@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }) {
           <Text style={s.table}>Table {table}</Text>
           <Text style={s.title}>What are you craving?</Text>
           <View style={s.search}><SearchBar value={query} onChangeText={setQuery} onSubmit={() => query.trim() && navigation.navigate('Menu', { query: query.trim() })} /></View>
-          <View style={s.banner}><OfferBanner onPress={() => navigation.navigate('ComboBuilder', { comboId: 'combo-build' })} /></View>
+          <View style={s.banner}><OfferBanner onPress={() => navigation.navigate('Offers', { focus: 'xmas' })} /></View>
         </View>
 
         <View style={s.grid}>
@@ -55,7 +55,7 @@ export default function HomeScreen({ navigation }) {
         <Pressable onPress={() => navigation.navigate('Offers')} accessibilityRole="button" accessibilityLabel="Best offers, see all"><Text style={s.section}>Best Offers</Text></Pressable>
         <Text style={s.sectionSub}>Pick one to save on your order</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={316} snapToAlignment="start" decelerationRate="normal" disableIntervalMomentum scrollEventThrottle={16} bounces style={s.offers} contentContainerStyle={s.offersRow}>
-          {OFFER_DATA.map((o) => <OfferCard key={o.id} {...CARD[o.id]} line1={o.title} line2={o.name} body={o.body} strike={o.strike} cta={o.cta} onPress={() => (o.comboId ? navigation.navigate('ComboBuilder', { comboId: o.comboId }) : navigation.navigate('Offers', { focus: o.id }))} />)}
+          {OFFER_DATA.filter((o) => !o.seasonal).map((o) => <OfferCard key={o.id} {...CARD[o.id]} line1={o.title} line2={o.name} body={o.body} strike={o.strike} cta={o.cta} onPress={() => (o.comboId ? navigation.navigate('ComboBuilder', { comboId: o.comboId }) : navigation.navigate('Offers', { focus: o.id }))} />)}
         </ScrollView>
       </ScrollView>
       <CartPill bottomOffset={tabSpace} onPress={() => navigation.navigate('Cart')} />
@@ -69,9 +69,9 @@ const s = StyleSheet.create({
   noMatchBtn: { alignSelf: 'flex-start', height: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: color.surface.default, borderWidth: 1, borderColor: color.border.strong, justifyContent: 'center' },
   noMatchBtnText: { fontFamily: 'PlusJakartaSans-Bold', fontSize: 14, color: color.text.default },
   flex: { flex: 1 },
-  header: { backgroundColor: CHRISTMAS_GREEN },
-  table: { ...type.homeTable, color: color.surface.default, marginHorizontal: 16 },
-  title: { ...type.homeTitle, color: color.surface.default, marginHorizontal: 16, marginTop: 4 },
+  header: { backgroundColor: color.surface.header },
+  table: { ...type.homeTable, color: color.text.default, marginHorizontal: 16 },
+  title: { ...type.homeTitle, color: color.text.default, marginHorizontal: 16, marginTop: 4 },
   search: { marginTop: 12, marginHorizontal: 16 },
   banner: { marginTop: 7 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, marginTop: 16, columnGap: 16, rowGap: 16 },

@@ -16,7 +16,7 @@ export default function StaffChatScreen({ navigation, route }) {
   const { table, orders } = useCafe();
   const orderNo = route.params?.orderNo;
   const order = orders.find((o) => o.no === orderNo);
-  const hasActiveOrder = orders.some(isActive);
+  const hasActiveOrder = !!order || orders.some(isActive);   // opened from an order (even a served one) -> order chips are relevant
   const onClose = () => navigation.goBack();
   const onReceipt = order ? () => navigation.navigate('Receipt', { orderNo: order.no }) : undefined;
   const visible = true;
@@ -67,7 +67,7 @@ export default function StaffChatScreen({ navigation, route }) {
               <View style={s.cardTop}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={s.cardName}>Order #{order.no}</Text>
-                  <Text style={s.meta12}>Table {order.table} . {new Date(order.placedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}, {new Date(order.placedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
+                  <Text style={s.meta12}>Table {order.table} · {new Date(order.placedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}, {new Date(order.placedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
                 </View>
                 <StatusBadge status={order.status} />
               </View>

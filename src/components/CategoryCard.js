@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Pressable, Animated, Easing, Platform, Vibration, StyleSheet } from 'react-native';
+import useReduceMotion from '../hooks/useReduceMotion';
 import { color, space, radius, type, shadow } from '../theme/tokens';
 
 const RIPPLE = 260; // ripple diameter in px
@@ -13,6 +14,7 @@ export default function CategoryCard({ theme, title, tagline, art, artStyle, h =
   const ripple = useRef(new Animated.Value(0)).current;  // 0 -> 1 expanding wave
   const hover = useRef(new Animated.Value(0)).current;   // 0 idle -> 1 pointer over card
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const reduce = useReduceMotion();
 
   // lifted look while the finger is down (lift, bloom shadow, floating art); mobile app, so touch only.
   const releaseTimer = useRef(null);
@@ -22,15 +24,17 @@ export default function CategoryCard({ theme, title, tagline, art, artStyle, h =
   const onHoverOut = () => { if (!hoverOn.current) return; hoverOn.current = false; Animated.spring(hover, { toValue: 0, speed: 18, bounciness: 4, useNativeDriver: true }).start(); };
 
   const onPressIn = (e) => {
+    if (reduce) { if (Platform.OS === 'android') Vibration.vibrate(8); return; }
     onHoverIn();
     setOrigin({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY });
     ripple.setValue(0);
     // separate starts: a parallel group would freeze the ripple when the release spring interrupts the press spring
     Animated.spring(press, { toValue: 1, speed: 40, bounciness: 0, useNativeDriver: true }).start();
-    Animated.timing(ripple, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(ripple, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     if (Platform.OS === 'android') Vibration.vibrate(8); // light tick; use a haptics lib for iOS
   };
   const onPressOut = () => {
+    if (reduce) return;
     releaseTimer.current = setTimeout(onHoverOut, 320); // let the lifted look linger a moment on touch
     // springy release so the card "bounces" back under the finger
     Animated.spring(press, { toValue: 0, friction: 4, tension: 160, useNativeDriver: true }).start();

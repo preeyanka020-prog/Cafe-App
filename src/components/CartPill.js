@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Image, Pressable, Animated, Easing, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icons';
+import useReduceMotion from '../hooks/useReduceMotion';
 import usePressFx from '../hooks/usePressFx';
 import { useCafe } from '../state/CafeContext';
 import { color, font } from '../theme/tokens';
@@ -12,10 +13,11 @@ export default function CartPill({ onPress, bottomOffset = 0, variant = 'view' }
   const { lines, count } = useCafe();
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(count > 0 ? 0 : 1)).current;
+  const reduce = useReduceMotion();
   const fx = usePressFx({ shrink: 0.97, size: 240, peak: 0.25 });
   useEffect(() => {
-    Animated.timing(y, { toValue: count > 0 ? 0 : 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [count, y]);
+    Animated.timing(y, { toValue: count > 0 ? 0 : 1, duration: reduce ? 0 : 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [count, y, reduce]);
   if (count === 0) return null;
   const last = lines.slice(-2).reverse(); // latest two lines
   const label = `${count} ${count === 1 ? 'item' : 'items'}`;

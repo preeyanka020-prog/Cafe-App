@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, AppState, Platform, StyleSheet } from 'react-native';
+import PressScale from '../components/PressScale';
 import LinearGradient from 'react-native-linear-gradient';
 import { StackActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -104,11 +105,11 @@ export default function CheckoutScreen({ navigation, route }) {
                 {UPI_APPS.map((a) => {
                   const on = a.id === appId;
                   return (
-                    <Pressable key={a.id} onPress={() => !busy && setAppId(a.id)} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: busy }} accessibilityLabel={a.name} style={s.opt}>
+                    <PressScale shrink={0.98} key={a.id} onPress={() => !busy && setAppId(a.id)} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: busy }} accessibilityLabel={a.name} style={s.opt}>
                       <View style={[s.logo, { backgroundColor: a.bg }]}><Text style={[s.logoText, { color: a.fg }]}>{a.mark}</Text></View>
                       <Text style={s.optName}>{a.name}</Text>
                       <View style={[s.radio, on && s.radioOn]}>{on && <View style={s.radioDot} />}</View>
-                    </Pressable>
+                    </PressScale>
                   );
                 })}
               </View>
@@ -125,10 +126,10 @@ export default function CheckoutScreen({ navigation, route }) {
         </ScrollView>
 
         <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <Pressable onPress={pay} disabled={busy || lines.length === 0} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: busy, busy }} style={[s.cta, busy && s.ctaOff]}>
+          <PressScale shrink={0.98} onPress={pay} disabled={busy || lines.length === 0} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: busy, busy }} style={[s.cta, busy && s.ctaOff]}>
             {busy && <ActivityIndicator size="small" color={color.text.disabled} style={{ marginRight: 8 }} />}
             <Text style={[s.ctaText, busy && { color: color.text.disabled }]}>{label}</Text>
-          </Pressable>
+          </PressScale>
           <Text style={s.foot}>Secure UPI payment · you stay on your phone</Text>
         </View>
       </View>

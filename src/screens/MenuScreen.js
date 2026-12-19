@@ -10,7 +10,6 @@ import { MENU } from '../data/menu';
 import { useCafe } from '../state/CafeContext';
 import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
 import CartPill from '../components/CartPill';
-import UndoToast from '../components/UndoToast';
 import { hasOptions } from '../data/options';
 import { color, space, radius, type, shadow, font } from '../theme/tokens';
 
@@ -126,7 +125,6 @@ export default function MenuScreen({ navigation, route }) {
           <MenuItemCard key={it.id} item={it} qty={qtyOf(it)} onPress={() => openDetail(it)} onAdd={() => onAdd(it)} onRemove={() => onRemove(it)} versions={linesOf(it).length} onAddVersion={() => navigation.navigate('ItemOptions', { itemId: it.id })} />
         ))}
       </ScrollView>
-      <UndoToast bottom={tabSpace + (count > 0 ? 72 : 12)} />
       <CartPill variant="added" bottomOffset={tabSpace} onPress={() => navigation.navigate('Cart')} />
       <TabBar navigation={navigation} current="Menu" collapsed={tb.collapsed} onExpand={tb.expand}  />
     </View>

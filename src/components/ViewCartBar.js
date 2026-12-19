@@ -3,6 +3,7 @@ import { Text, Pressable, Animated, Easing, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icons';
+import useReduceMotion from '../hooks/useReduceMotion';
 import usePressFx from '../hooks/usePressFx';
 import { useCafe } from '../state/CafeContext';
 import { color, radius, shadow, font } from '../theme/tokens';
@@ -12,10 +13,11 @@ export default function ViewCartBar({ onPress }) {
   const { count, total } = useCafe();
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(count > 0 ? 0 : 1)).current;
+  const reduce = useReduceMotion();
   const fx = usePressFx({ shrink: 0.97, size: 240, peak: 0.4 });
   useEffect(() => {
-    Animated.timing(y, { toValue: count > 0 ? 0 : 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [count, y]);
+    Animated.timing(y, { toValue: count > 0 ? 0 : 1, duration: reduce ? 0 : 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [count, y, reduce]);
   if (count === 0) return null;
   const label = `View cart · ${count} ${count === 1 ? 'item' : 'items'} · ₹${total}`;
   return (

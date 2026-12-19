@@ -4,7 +4,7 @@ import { unitPrice } from '../data/options';
 import { breakdown } from '../data/pricing';
 import { applyOffer } from '../data/offers';
 import { upiReference } from '../services/payments';
-import { fetchOrder, cancelOrder as cancelOrderApi } from '../services/orderApi';
+import { fetchOrder, cancelOrder as cancelOrderApi, sendFeedback } from '../services/orderApi';
 import { load, save } from '../services/storage';
 import { isFinal } from '../data/orderStatus';
 import { comboItem, comboValue, COMBO_PREFIX } from '../data/combos';
@@ -116,6 +116,15 @@ export function CafeProvider({ children, initial }) {
     return () => { alive = false; clearInterval(id); };
   }, [patchOrder]);
 
+  // customer feedback on a served order (one per order): saved on the order only once the café side has it -> 'ok' | 'error'
+  const submitFeedback = useCallback(async (no, { rating, comment }) => {
+    const o = ordersRef.current.find((x) => x.no === no);
+    if (!o || o.feedback) return o?.feedback ? 'ok' : 'error';
+    const r = await sendFeedback(o, { rating, comment });
+    if (r === 'ok') patchOrder(no, { feedback: { rating, comment, at: Date.now() } });
+    return r;
+  }, [patchOrder]);
+
   // customer cancels a paid order: the latest status is verified first; only a not-yet-accepted order is cancelled (and refunded)
   const cancelOrder = useCallback(async (no) => {
     const o = ordersRef.current.find((x) => x.no === no);
@@ -164,10 +173,10 @@ export function CafeProvider({ children, initial }) {
     const off = applyOffer(priced, offerId);
     return {
       table, setTable, note, setNote, sync, refresh, removed, undoRemove, dismissRemoved,
-      orders, placeOrder, cancelOrder, lines: priced, soldOut, setSoldOut, isSoldOut, addLine, updateLine, setQty,
+      orders, placeOrder, cancelOrder, submitFeedback, lines: priced, soldOut, setSoldOut, isSoldOut, addLine, updateLine, setQty,
       count: priced.reduce((n, l) => n + l.qty, 0),
       offerId, setOfferId, offerOk: off.ok, discountLabel: bd.discountLabel, subtotal: bd.subtotal, discount: bd.discount, comboSave: bd.comboSave, offerDiscount: bd.offerDiscount, tax: bd.tax, taxRows: bd.taxRows, total: bd.total,
     };
-  }, [lines, offerId, soldOut, isSoldOut, addLine, updateLine, setQty, orders, placeOrder, cancelOrder, table, setTable, note, sync, refresh, removed, undoRemove, dismissRemoved]);
+  }, [lines, offerId, soldOut, isSoldOut, addLine, updateLine, setQty, orders, placeOrder, cancelOrder, submitFeedback, table, setTable, note, sync, refresh, removed, undoRemove, dismissRemoved]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

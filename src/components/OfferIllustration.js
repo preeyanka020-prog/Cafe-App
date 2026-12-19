@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, Animated, Easing, StyleSheet } from 'react-native';
+import useReduceMotion from '../hooks/useReduceMotion';
 import Svg, { G, Path } from 'react-native-svg';
 import { VB, LAYERS } from './offerIllustrationData';
 
@@ -37,7 +38,10 @@ export default function OfferIllustration({ width = 190, height = 72 }) {
     t1: new Animated.Value(0), t2: new Animated.Value(0), t3: new Animated.Value(0), steam: new Animated.Value(0),
   }), []);
 
+  const reduce = useReduceMotion();
+
   useEffect(() => {
+    if (reduce !== false) return undefined;   // Reduce motion on (or still asking): stay still
     const steam = Animated.loop(Animated.timing(v.steam, { toValue: 1, duration: 2600, easing: Easing.out(Easing.quad), useNativeDriver: true }));
     // sip cycle: rest -> lift cup to mouth -> drink -> lower -> rest
     const ease = Easing.inOut(Easing.cubic);
@@ -53,7 +57,7 @@ export default function OfferIllustration({ width = 190, height = 72 }) {
     ];
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
-  }, [v]);
+  }, [v, reduce]);
 
   // rotate around SVG point (px, py): translate to pivot, rotate, translate back
   const pivotRotate = (val, px, py, from, to) => {
