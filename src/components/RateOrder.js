@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput, ActivityIndicator, Animated, Easing, StyleSheet } from 'react-native';
 import useReduceMotion from '../hooks/useReduceMotion';
+import Pop from './Pop';
 import PressScale from './PressScale';
 import isToday from '../utils/isToday';
 import { useCafe } from '../state/CafeContext';
@@ -18,7 +19,7 @@ export function Stars({ value, onChange, size = 36, readOnly }) {
         ) : (
           <PressScale shrink={0.8} key={n} onPress={() => onChange(n === value ? 0 : n)} hitSlop={4} accessibilityRole="radio" accessibilityState={{ checked: n === value }}
             accessibilityLabel={`${n} star${n > 1 ? 's' : ''}, ${LABELS[n - 1]}`} style={s.starBtn}>
-            <Text style={[s.star, { fontSize: size, lineHeight: size + 6, color: n <= value ? STAR_ON : STAR_OFF }]}>★</Text>
+            <Pop trigger={n <= value} from={0.7}><Text style={[s.star, { fontSize: size, lineHeight: size + 6, color: n <= value ? STAR_ON : STAR_OFF }]}>★</Text></Pop>
           </PressScale>
         )
       ))}

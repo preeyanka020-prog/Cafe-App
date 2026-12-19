@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import Reveal from '../components/Reveal';
 import PressScale from '../components/PressScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
@@ -69,7 +70,7 @@ export default function OrdersScreen({ navigation }) {
         {shown.map((o, i) => {
           const day = dayLabel(o.placedAt);
           const head = i === 0 || dayLabel(shown[i - 1].placedAt) !== day;
-          return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}{orderCard(o)}</React.Fragment>;
+          return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}<Reveal index={i}>{orderCard(o)}</Reveal></React.Fragment>;
         })}
         {shown.length === 0 && (
           <View style={s.emptyBox}>

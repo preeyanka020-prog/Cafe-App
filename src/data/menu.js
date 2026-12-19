@@ -13,10 +13,10 @@ export const MENU = {
   ],
   // No photos supplied for these yet: cards fall back to the category illustration on the category color.
   chai: [
-    { id: 'masala-chai', name: 'Masala Chai', desc: 'Strong tea simmered with whole spices and milk.', price: 80, from: false, rating: 4.7, reviews: '6k+', theme: 'chai', art: require('../../assets/chai.png') },
-    { id: 'ginger-chai', name: 'Ginger Chai', desc: 'Fresh ginger, a little sweet, a lot of warmth.', price: 90, from: false, rating: 4.6, reviews: '4k+', theme: 'chai', art: require('../../assets/chai.png') },
-    { id: 'cutting-chai', name: 'Cutting Chai', desc: 'The Mumbai half-glass. Quick, strong, perfect.', price: 50, from: false, rating: 4.5, reviews: '3k+', theme: 'chai', art: require('../../assets/chai.png') },
-    { id: 'kesar-chai', name: 'Kesar Chai', desc: 'Saffron and cardamom in creamy milk tea.', price: 120, from: true, rating: 4.8, reviews: '2k+', theme: 'chai', art: require('../../assets/chai.png') },
+    { id: 'masala-chai', name: 'Masala Chai', desc: 'Strong tea simmered with whole spices and milk.', price: 80, from: false, rating: 4.7, reviews: '6k+', theme: 'chai', image: require('../../assets/menu/masala-chai.jpg') },
+    { id: 'ginger-chai', name: 'Ginger Chai', desc: 'Fresh ginger, a little sweet, a lot of warmth.', price: 90, from: false, rating: 4.6, reviews: '4k+', theme: 'chai', image: require('../../assets/menu/ginger-chai.jpg') },
+    { id: 'cutting-chai', name: 'Cutting Chai', desc: 'The Mumbai half-glass. Quick, strong, perfect.', price: 50, from: false, rating: 4.5, reviews: '3k+', theme: 'chai', image: require('../../assets/menu/cutting-chai.jpg') },
+    { id: 'kesar-chai', name: 'Kesar Chai', desc: 'Saffron and cardamom in creamy milk tea.', price: 120, from: true, rating: 4.8, reviews: '2k+', theme: 'chai', image: require('../../assets/menu/kesar-chai.jpg') },
   ],
   cake: [
     { id: 'choco-truffle', name: 'Choco Truffle', desc: 'Dark chocolate layers with silky ganache.', price: 180, from: true, rating: 4.8, reviews: '5k+', theme: 'cake', art: require('../../assets/cake.png') },

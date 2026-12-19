@@ -6,6 +6,7 @@ import Icon from '../components/Icons';
 import { HelpButton, StatusBadge } from '../components/OrderBits';
 import StatusIcon from '../components/StatusIcons';
 import isToday from '../utils/isToday';
+import Pop from '../components/Pop';
 import RateOrder from '../components/RateOrder';
 import TabBar, { useTabBarSpace, useTabBarCollapse } from '../components/TabBar';
 import { lineName } from '../data/options';
@@ -99,9 +100,9 @@ export default function TrackOrderScreen({ navigation, route }) {
               const done = i < cur, now = i === cur;
               return (
                 <View key={st.title} style={s.pRow} accessible accessibilityLabel={`${st.title}: ${done ? 'done' : now ? 'current step' : 'not yet'}. ${st.sub}`}>
-                  <View style={[s.pDot, done && s.pDotDone, now && s.pDotNow]}>
+                  <Pop trigger={done ? 'done' : now ? 'now' : 'todo'} from={0.8} style={[s.pDot, done && s.pDotDone, now && s.pDotNow]}>
                     {done ? <Icon name="check" size={16} color={color.icon.inverse} /> : now ? <View style={s.pNowCore} /> : <Text style={s.pNum}>{i + 1}</Text>}
-                  </View>
+                  </Pop>
                   <View style={{ flex: 1 }}>
                     <Text style={[s.pName, !done && !now && s.pMuted]}>{st.title}</Text>
                     <Text style={s.pSub}>{st.sub}</Text>

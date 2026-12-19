@@ -4,6 +4,8 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
+import Pop from '../components/Pop';
+import Reveal from '../components/Reveal';
 import Icon from '../components/Icons';
 import { lineName } from '../data/options';
 import { useCafe } from '../state/CafeContext';
@@ -49,13 +51,13 @@ export default function OrderConfirmationScreen({ navigation, route }) {
           <Sparkle style={{ left: 166, top: 70 }} c={color.action.gradientStart} />
           <View style={[s.dot, { left: 158, top: 18, backgroundColor: color.action.gradientStart }]} />
           <View style={[s.dot, { left: 22, top: 96, backgroundColor: '#B0397E' }]} />
-          <Svg width={120} height={128} viewBox="0 0 120 128" accessibilityElementsHidden>
+          <Pop onMount fade from={0.8}><Svg width={120} height={128} viewBox="0 0 120 128" accessibilityElementsHidden>
             <Path d={SHIELD} fill={color.status.success} stroke={color.text.default} strokeWidth={1.2} strokeLinejoin="round" />
             <Path d="M38 64 L54 80 L83 48" fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
-          </Svg>
+          </Svg></Pop>
         </View>
-        <Text style={s.title}>Payment received</Text>
-        <Text style={s.sub}>Order #{order.no} · Table {order.table}</Text>
+        <Reveal index={1} y={8}><Text style={s.title}>Payment received</Text></Reveal>
+        <Reveal index={2} y={8}><Text style={s.sub}>Order #{order.no} · Table {order.table}</Text></Reveal>
 
         <View style={s.card}>
           {order.lines.map((l) => <Row key={l.id} label={`${l.qty} × ${lineName(l)}`} value={`₹${(l.list ?? l.unit) * l.qty}`} bold />)}
