@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import Reveal from '../components/Reveal';
 import PressScale from '../components/PressScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -72,14 +73,22 @@ export default function OrdersScreen({ navigation }) {
           const head = i === 0 || dayLabel(shown[i - 1].placedAt) !== day;
           return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}<Reveal index={i}>{orderCard(o)}</Reveal></React.Fragment>;
         })}
-        {shown.length === 0 && (
-          <View style={s.emptyBox}>
-            <Text style={s.empty}>{emptyMsg}</Text>
-            {tab === 'active' && (
+        {shown.length === 0 && tab === 'active' && (
+          <Reveal y={8}>
+            <View style={s.emptyBox} accessibilityLiveRegion="polite">
+              <View style={s.emptyArt}>
+                <Svg width={44} height={44} viewBox="0 0 24 24" accessibilityElementsHidden>
+                  <Path d="M5 8h14l-1 12H6L5 8Z" fill="none" stroke={color.text.default} strokeWidth={1.6} strokeLinejoin="round" />
+                  <Path d="M9 8V7a3 3 0 0 1 6 0v1" fill="none" stroke={color.text.default} strokeWidth={1.6} strokeLinecap="round" />
+                </Svg>
+              </View>
+              <Text style={s.emptyTitle}>No food delivery order yet</Text>
+              <Text style={s.empty}>When you place an order, you can follow it here.</Text>
               <PressScale onPress={() => navigation.navigate('Menu')} accessibilityRole="button" style={s.browseBtn}><Text style={s.browseText}>Browse menu</Text></PressScale>
-            )}
-          </View>
+            </View>
+          </Reveal>
         )}
+        {shown.length === 0 && tab !== 'active' && <Text style={[s.empty, { paddingTop: space[32] }]}>{emptyMsg}</Text>}
       </ScrollView>
       <TabBar navigation={navigation} current="Orders" collapsed={tb.collapsed} onExpand={tb.expand} />
     </View>
@@ -113,9 +122,11 @@ const s = StyleSheet.create({
   segTextOn: { fontFamily: font.jakartaBold, color: color.text.default },
   list: { padding: space[16], gap: space[12] },
   section: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary, marginTop: space[4] },
-  emptyBox: { alignItems: 'center', gap: space[12], paddingTop: space[32] },
+  emptyBox: { alignItems: 'center', gap: space[8], paddingTop: space[48], paddingHorizontal: space[24] },
+  emptyArt: { width: 96, height: 96, borderRadius: 48, backgroundColor: color.surface.tabPill, alignItems: 'center', justifyContent: 'center', marginBottom: space[8] },
+  emptyTitle: { fontFamily: font.jakartaBold, fontSize: 18, lineHeight: 26, color: color.text.default, textAlign: 'center' },
   empty: { fontFamily: font.jakarta, fontSize: 14, lineHeight: 20, color: color.text.secondary, textAlign: 'center' },
-  browseBtn: { height: 44, paddingHorizontal: space[24], borderRadius: radius.full, backgroundColor: color.action.gradientStart, alignItems: 'center', justifyContent: 'center' },
+  browseBtn: { marginTop: space[16], height: 44, paddingHorizontal: space[24], borderRadius: radius.full, backgroundColor: color.action.gradientStart, alignItems: 'center', justifyContent: 'center' },
   browseText: { fontFamily: font.jakartaBold, fontSize: 14, color: color.text.default },
   card: { backgroundColor: color.surface.default, borderRadius: radius.xl, padding: space[16], gap: space[8] },
   cardTop: { flexDirection: 'row', gap: space[12], alignItems: 'flex-start' },
