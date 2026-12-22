@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import isToday from '../utils/isToday';
 import Reveal from '../components/Reveal';
 import PressScale from '../components/PressScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,9 +24,11 @@ export default function OrdersScreen({ navigation }) {
   const tb = useTabBarCollapse();
   const { orders, count, total, table } = useCafe();
   const [tab, setTab] = useState('active');
-  const active = orders.filter(isActive).slice().reverse();
-  const completed = orders.filter((o) => o.sample || o.status === 'Served').slice().reverse();
-  const cancelled = orders.filter(isCancelled).slice().reverse();
+  // QR dine-in: this screen is only about today's visit, so earlier days' orders are not listed
+  const todays = orders.filter((o) => isToday(o.placedAt));
+  const active = todays.filter(isActive).slice().reverse();
+  const completed = todays.filter((o) => o.status === 'Served').slice().reverse();
+  const cancelled = todays.filter(isCancelled).slice().reverse();
   const lists = { active, completed, cancelled };
   const shown = lists[tab];
   const emptyMsg = { active: 'No active orders. Pick something from the menu.', completed: 'No completed orders yet.', cancelled: 'No cancelled orders.' }[tab];
@@ -69,9 +72,7 @@ export default function OrdersScreen({ navigation }) {
       </View>
       <ScrollView onScroll={tb.onScroll} scrollEventThrottle={16} contentContainerStyle={[s.list, { paddingBottom: tabSpace + space[16] }]} showsVerticalScrollIndicator={false}>
         {shown.map((o, i) => {
-          const day = dayLabel(o.placedAt);
-          const head = i === 0 || dayLabel(shown[i - 1].placedAt) !== day;
-          return <React.Fragment key={o.no}>{head && <Text style={s.day} accessibilityRole="header">{day}</Text>}<Reveal index={i}>{orderCard(o)}</Reveal></React.Fragment>;
+          return <Reveal key={o.no} index={i}>{orderCard(o)}</Reveal>;
         })}
         {shown.length === 0 && tab === 'active' && (
           <Reveal y={8}>
@@ -94,13 +95,6 @@ export default function OrdersScreen({ navigation }) {
     </View>
   );
 }
-
-const dayLabel = (t) => {
-  const d = new Date(t), n = new Date();
-  const k = (x) => x.getFullYear() * 400 + x.getMonth() * 32 + x.getDate();
-  const y = new Date(); y.setDate(n.getDate() - 1);
-  return k(d) === k(n) ? 'Today' : k(d) === k(y) ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
-};
 
 const s = StyleSheet.create({
   day: { fontFamily: font.jakartaBold, fontSize: 14, lineHeight: 20, color: color.text.secondary, marginTop: 4 },
